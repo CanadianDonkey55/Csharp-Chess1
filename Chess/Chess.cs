@@ -1,3 +1,4 @@
+using Chess;
 using System;
 using System.ComponentModel;
 
@@ -203,6 +204,7 @@ namespace Chess
         public BoardSquare? PreviousMove { get; set; }
         public TableLayoutPanel ChessBoardTable { get; set; }
         public bool IsWhiteTurn { get; set; } = true;
+        public Enemy Enemy;
 
         // Contructor
         public ChessBoard(TableLayoutPanel chessBoardPanel)
@@ -218,6 +220,8 @@ namespace Chess
 
             // Places the pieces on their starting squares
             GenerateStartingPieces();
+
+            Enemy = new Enemy(this);
         }
 
         private BoardSquare[,] GenerateBoard()
@@ -253,24 +257,24 @@ namespace Chess
 
             // Rooks
             // The second bool is to show if the rook starts on the left (false) or right (true)
-            _ = new Rook(Squares[0, 0], true, false);
-            _ = new Rook(Squares[0, 7], true, true);
-            _ = new Rook(Squares[7, 0], false, false);
-            _ = new Rook(Squares[7, 7], false, true);
+            _ = new Rook(Squares[0, 0], true, false); // White left
+            _ = new Rook(Squares[0, 7], true, true); // White right
+            _ = new Rook(Squares[7, 0], false, false); // Black left
+            _ = new Rook(Squares[7, 7], false, true); // Black right
 
             // Bishops
-            _ = new Bishop(Squares[0, 2], true);
-            _ = new Bishop(Squares[0, 5], true);
-            _ = new Bishop(Squares[7, 2], false);
-            _ = new Bishop(Squares[7, 5], false);
+            _ = new Bishop(Squares[0, 2], true); // White left
+            _ = new Bishop(Squares[0, 5], true); // White right
+            _ = new Bishop(Squares[7, 2], false); // Black right
+            _ = new Bishop(Squares[7, 5], false); // Black left
 
             // Queens
-            _ = new Queen(Squares[0, 3], true);
-            _ = new Queen(Squares[7, 3], false);
+            _ = new Queen(Squares[0, 3], true); // White
+            _ = new Queen(Squares[7, 3], false); // Black
 
             // Kings
-            _ = new King(Squares[0, 4], true);
-            _ = new King(Squares[7, 4], false);
+            _ = new King(Squares[0, 4], true); // White
+            _ = new King(Squares[7, 4], false); // Black
 
             // White Pawns
             _ = new Pawn(Squares[6, 0], false);
@@ -293,10 +297,10 @@ namespace Chess
             _ = new Pawn(Squares[1, 7], true);
 
             // Knights
-            _ = new Knight(Squares[0, 1], true);
-            _ = new Knight(Squares[0, 6], true);
-            _ = new Knight(Squares[7, 1], false);
-            _ = new Knight(Squares[7, 6], false);
+            _ = new Knight(Squares[0, 1], true); // White left
+            _ = new Knight(Squares[0, 6], true); // White right
+            _ = new Knight(Squares[7, 1], false); // Black left
+            _ = new Knight(Squares[7, 6], false); // Black right
         }
 
         // Resets each square back to default
@@ -413,11 +417,11 @@ namespace Chess
                     }
                 }
 
-                // If the clicked square is not empty (ie, has a piece on it)
+                // If the clicked square is not empty (i.e. has a piece on it)
                 if (CurrentPiece != null)
                 {
-                    // If the currently seleccted piece is the same colour as the player turn
-                    if (ChessBoard.IsWhiteTurn != CurrentPiece.IsBlack)
+                    // If the currently seleccted piece is white (the colour the player will be)
+                    if (ChessBoard.IsWhiteTurn)
                     {
                         // If it finds another piece on your team is already selected, unselect that piece
                         foreach (var square in ChessBoard.Squares)
@@ -458,7 +462,6 @@ namespace Chess
 
                         return;
                     }
-
                 }
             }
         }
@@ -512,7 +515,25 @@ namespace Chess
             if (!ChessBoard.Promoting)
             {
                 ChessBoard.IsWhiteTurn = !ChessBoard.IsWhiteTurn;
+
+                EnemyMove();
             }
+        }
+
+        private void EnemyMove()
+        {
+            // If it's the computer's turn
+            if (!ChessBoard.IsWhiteTurn)
+            {
+                var enemyMove = ChessBoard.Enemy.PickRandomMove();
+
+                // Picks the move
+                if (enemyMove != null)
+                {
+                    Move(enemyMove);
+                }
+            } 
+            else return;
         }
 
         private static void MovePieces(BoardSquare originalSquare, BoardSquare newSquare)

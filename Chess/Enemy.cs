@@ -9,11 +9,12 @@ namespace Chess
     public class Enemy(ChessBoard board)
     {
         readonly ChessBoard Chessboard = board;
-        List<Piece> blackPieces;
+        private List<Piece> blackPieces = new();
 
         public void GetPieces()
         {
             // Check every square for a black piece
+            blackPieces.Clear();
             foreach (var square in Chessboard.Squares)
             {
                 if (square.CurrentPiece != null && square.CurrentPiece.IsBlack)
@@ -26,7 +27,7 @@ namespace Chess
         public BoardSquare? PickRandomMove()
         { 
             GetPieces();
-            List<BoardSquare>? allMoves = null;
+            List<BoardSquare>? allMoves = new();
 
             // Only run if it's black's turn
             if (!Chessboard.IsWhiteTurn)
