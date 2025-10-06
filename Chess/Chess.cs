@@ -321,7 +321,7 @@ namespace Chess
             if (!IsWhiteTurn)
             {
                 // Assigns variables to the enemies move and the piece that move is assigned to
-                var (move, piece) = Enemy.PickRandomMove();
+                var (move, piece) = Enemy.PickMove();
 
                 // Makes sure neither of the variables is null
                 if ((move != null) && (piece != null))

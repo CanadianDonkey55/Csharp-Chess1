@@ -24,7 +24,7 @@ namespace Chess
             }
         }
 
-        public (BoardSquare? moveSquare, Piece? piece) PickRandomMove()
+        public (BoardSquare? moveSquare, Piece? piece) PickMove()
         { 
             GetPieces();
             var allMoves = new List<(BoardSquare, Piece)>();
