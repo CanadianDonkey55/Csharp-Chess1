@@ -9,7 +9,7 @@ namespace Chess
     public class Enemy(ChessBoard board)
     {
         readonly ChessBoard Chessboard = board;
-        private List<Piece> blackPieces = new();
+        private readonly List<Piece> blackPieces = [];
 
         public void GetPieces()
         {
@@ -24,18 +24,22 @@ namespace Chess
             }
         }
 
-        public BoardSquare? PickRandomMove()
+        public (BoardSquare? moveSquare, Piece? piece) PickRandomMove()
         { 
             GetPieces();
-            List<BoardSquare>? allMoves = new();
+            var allMoves = new List<(BoardSquare, Piece)>();
 
             // Only run if it's black's turn
             if (!Chessboard.IsWhiteTurn)
             {
-                // Add each black piece's legal moved to a list
+                // Add each black piece's legal moves to a list
                 foreach (var piece in blackPieces)
                 {
-                    allMoves.AddRange(piece.InCheckLegalMoves(Chessboard.Squares));
+                    // Add the piece that each move is assigned to
+                    foreach (var move in piece.InCheckLegalMoves(Chessboard.Squares))
+                    {
+                        allMoves.Add((move, piece));
+                    }
                 }
 
                 // Pick a random move
@@ -44,7 +48,7 @@ namespace Chess
             }
             else
             {
-                return null;
+                return (null, null);
             }
         }
     }

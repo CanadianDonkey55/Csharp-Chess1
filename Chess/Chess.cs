@@ -1,6 +1,7 @@
 using Chess;
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 
 namespace Chess
 {
@@ -313,6 +314,25 @@ namespace Chess
                 square.ResetColour();
             }
         }
+
+        public void EnemyMove()
+        {
+            // Only run when it is not white turn (the enemy is always the black pieces)
+            if (!IsWhiteTurn)
+            {
+                // Assigns variables to the enemies move and the piece that move is assigned to
+                var (move, piece) = Enemy.PickRandomMove();
+
+                // Makes sure neither of the variables is null
+                if ((move != null) && (piece != null))
+                {
+                    // Move the enemies piece to the square it selected
+                    move.Move(piece.CurrentBoardSquare);
+                    return;
+                }
+            }
+            else return;
+        }
     }
 
     [ToolboxItem(true)]
@@ -420,8 +440,8 @@ namespace Chess
                 // If the clicked square is not empty (i.e. has a piece on it)
                 if (CurrentPiece != null)
                 {
-                    // If the currently seleccted piece is white (the colour the player will be)
-                    if (ChessBoard.IsWhiteTurn)
+                    // If the currently selected piece is white (the colour the player will be)
+                    if (!CurrentPiece.IsBlack && ChessBoard.IsWhiteTurn)
                     {
                         // If it finds another piece on your team is already selected, unselect that piece
                         foreach (var square in ChessBoard.Squares)
@@ -468,6 +488,8 @@ namespace Chess
 
         private void RightClick()
         {
+            ChessBoard.IsWhiteTurn = true;
+
             // If you right click a square that is already red, reset that square back to it's original colour
             if (Button.BackColor == Color.Maroon || Button.BackColor == Color.Red)
             {
@@ -486,7 +508,7 @@ namespace Chess
             }
         }
 
-        private void Move(BoardSquare square)
+        public void Move(BoardSquare square)
         {
             // Stops pawns from moving multiple squares on subsequent turns
             if (square.CurrentPiece is Pawn pawn)
@@ -499,8 +521,10 @@ namespace Chess
             {
                 CurrentPiece = null;
             }
-
+            
             MovePieces(square, this);
+
+            // Each of these checks if the player did any of these, and if the did moves the pieces in the correct way
             PawnPromotion();
             CheckForCheck();
             Checkmate();
@@ -511,29 +535,22 @@ namespace Chess
             ChessBoard.PreviousMove = null;
             ChessBoard.PreviousMove = this;
 
+            foreach (var space in ChessBoard.Squares)
+            {
+                if (space.CurrentPiece != null)
+                {
+                    space.CurrentPiece.IsSelected = false;
+                }
+            }
+
             // Changes the turn
             if (!ChessBoard.Promoting)
             {
                 ChessBoard.IsWhiteTurn = !ChessBoard.IsWhiteTurn;
+                Debug.WriteLine(ChessBoard.IsWhiteTurn);
 
-                EnemyMove();
+                ChessBoard.EnemyMove();
             }
-        }
-
-        private void EnemyMove()
-        {
-            // If it's the computer's turn
-            if (!ChessBoard.IsWhiteTurn)
-            {
-                var enemyMove = ChessBoard.Enemy.PickRandomMove();
-
-                // Picks the move
-                if (enemyMove != null)
-                {
-                    Move(enemyMove);
-                }
-            } 
-            else return;
         }
 
         private static void MovePieces(BoardSquare originalSquare, BoardSquare newSquare)
@@ -1223,7 +1240,7 @@ namespace Chess
 
             CurrentBoardSquare.ChessBoard.Promoting = true;
 
-            PawnPromoteScreen promoteScreen =  new(CurrentBoardSquare.ChessBoard, CurrentBoardSquare, IsBlack);
+            PawnPromoteScreen promoteScreen = new(CurrentBoardSquare.ChessBoard, CurrentBoardSquare, IsBlack);
             CurrentBoardSquare.ChessBoard.ChessBoardTable.Parent.Controls.Add(promoteScreen.panel);
             if (IsBlack)
             {
