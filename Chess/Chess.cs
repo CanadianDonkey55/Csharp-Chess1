@@ -22,8 +22,8 @@ namespace Chess
             var height = this.ClientSize.Height;
 
             // The new board width and height are a percentage of the total window width and height
-            var newBoardWidth = width * 0.7;
-            var newBoardHeight = height * 0.7;
+            var newBoardWidth = width * 0.7f;
+            var newBoardHeight = height * 0.7f;
 
             // Ensures that the board stays a square
             // The width or height is only the smallest of the two dimensions
@@ -547,8 +547,6 @@ namespace Chess
             if (!ChessBoard.Promoting)
             {
                 ChessBoard.IsWhiteTurn = !ChessBoard.IsWhiteTurn;
-                Debug.WriteLine(ChessBoard.IsWhiteTurn);
-
                 ChessBoard.EnemyMove();
             }
         }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -39,13 +40,38 @@ namespace Chess
                 }
             }
 
+            if (allMoves.Count <= 0) return (null, null);
+
             for (int i = 0; i < allMoves.Count; i++)
             {
                 allMoves[i] = CheckForCaptures(allMoves[i].square, allMoves[i].piece, allMoves[i].weight);
                 allMoves[i] = CheckForChecks(allMoves[i].square, allMoves[i].piece, allMoves[i].weight);
             }
 
-            var bestMove = allMoves.MaxBy(m => m.weight);
+            var possibleIndexes = Array.Empty<int>();
+            var maxWeightIndex = 0;
+            for (int i = 0; i < allMoves.Count; i++)
+            {
+                if (allMoves[i].weight > allMoves[maxWeightIndex].weight)
+                {
+                    // Clears the array to make sure the only values in the array are those with the highest weight
+                    Array.Clear(possibleIndexes);
+                    maxWeightIndex = i;
+                    possibleIndexes = [.. possibleIndexes, maxWeightIndex];
+                    continue;
+                }
+                else if (allMoves[i].weight == allMoves[maxWeightIndex].weight)
+                {
+                    // Adds indexes with the same weight to an array so that all indexes with the same weight have an equal chance of being picked
+                    possibleIndexes = [.. possibleIndexes, i];
+                    continue;
+                }
+            }
+
+            // Randomly picks one of the indeces with the highest weight
+            Random random = new();
+            maxWeightIndex = random.Next(0, possibleIndexes.Length);
+            var bestMove = allMoves[maxWeightIndex];
             return (bestMove.square, bestMove.piece);
         }
 
@@ -83,11 +109,11 @@ namespace Chess
         {
             var weight = comboInitialWeight;
 
-            // Save the current state
+            // Save the current state return to later
             var originalSquare = piece.CurrentBoardSquare;
             var originalPieceOnTarget = move.CurrentPiece;
 
-            // Simulate the move
+            // Simulate the move in order to check it's legal moves
             move.CurrentPiece = piece;
             piece.CurrentBoardSquare.CurrentPiece = null;
             piece.CurrentBoardSquare = move;
