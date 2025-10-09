@@ -25,75 +25,64 @@ namespace Chess
         }
 
         public (BoardSquare? move, Piece? piece) PickMove()
-        { 
+        {
             GetBlackPieces();
             var allMoves = new List<(BoardSquare square, Piece piece, int weight)>();
-            allMoves.Clear();
 
-            // Only run if it's black's turn
-            if (!Chessboard.IsWhiteTurn)
+            // Add each black piece's legal moves to a list
+            foreach (var piece in blackPieces)
             {
-                // Add each black piece's legal moves to a list
-                foreach (var piece in blackPieces)
+                // Add the piece that each move is assigned to
+                foreach (var square in piece.InCheckLegalMoves(Chessboard.Squares))
                 {
-                    // Add the piece that each move is assigned to
-                    foreach (var square in piece.InCheckLegalMoves(Chessboard.Squares))
-                    {
-                        allMoves.Add((square, piece, 0));
-                    }
+                    allMoves.Add((square, piece, 0));
                 }
-
-                // Goes through every index in the list
-                for (int i = 0; i <= allMoves.Count; i++)
-                {
-                    // Assigns the weight based on if there are any captures on the square that each piece is checking could move to
-                    allMoves[i] = CheckForCaptures(allMoves[i].square, allMoves[i].piece, allMoves[i].weight);
-                }
-
-                // Pick a random move
-                Random random = new();
-                return allMoves[random.Next(0, allMoves.Count)];
             }
-            else
+
+            for (int i = 0; i < allMoves.Count; i++)
             {
-                return (null, null);
+                allMoves[i] = CheckForCaptures(allMoves[i].square, allMoves[i].piece, allMoves[i].weight);
+                allMoves[i] = CheckForChecks(allMoves[i].square, allMoves[i].piece, allMoves[i].weight);
             }
+
+            var bestMove = allMoves.MaxBy(m => m.weight);
+            return (bestMove.square, bestMove.piece);
         }
 
         private static (BoardSquare move, Piece piece, int weight) CheckForCaptures(BoardSquare move, Piece piece, int comboInitialWeight)
         {
+            int weight = comboInitialWeight;
             if (move.CurrentPiece != null)
             {
-                int weight = 0;
-
+                // These values are based off of the worth of each piece
                 if (move.CurrentPiece is Queen)
                 {
-                    weight = comboInitialWeight + 9;
+                    weight =+ 9;
                 }
                 else if (move.CurrentPiece is Rook)
                 {
-                    weight = comboInitialWeight + 5;
+                    weight =+ 5;
                 }
                 else if (move.CurrentPiece is Bishop)
                 {
-                    weight = comboInitialWeight + 3;
+                    weight =+ 3;
                 }
                 else if (move.CurrentPiece is Knight)
                 {
-                    weight = comboInitialWeight + 3;
+                    weight =+ 3;
                 }
                 else if (move.CurrentPiece is Pawn)
                 {
-                    weight = comboInitialWeight + 1;
+                    weight =+ 1;
                 }
-
-                return (move, piece, weight);
             }
-            return (move, piece, comboInitialWeight);
+            return (move, piece, weight);
         }
 
-        private void CheckForChecks(BoardSquare move, Piece piece, int comboInitialWeight)
+        private (BoardSquare move, Piece piece, int weight) CheckForChecks(BoardSquare move, Piece piece, int comboInitialWeight)
         {
+            var weight = comboInitialWeight;
+
             // Save the current state
             var originalSquare = piece.CurrentBoardSquare;
             var originalPieceOnTarget = move.CurrentPiece;
@@ -108,8 +97,7 @@ namespace Chess
             {
                 if (square.CurrentPiece != null && square.CurrentPiece is King playerKing && !playerKing.IsBlack)
                 {
-                    square.Weight += 5; // Temporary, can change this whenever to change if the enemy prioritizes checks or not
-                    break;
+                    weight += 5; // Can change this whenever to change if the bot prioritizes checks or not
                 }
             }
 
@@ -118,6 +106,7 @@ namespace Chess
             originalSquare.CurrentPiece = piece;
             move.CurrentPiece = originalPieceOnTarget;
 
+            return (move, piece, weight);
         }
     }
 }
